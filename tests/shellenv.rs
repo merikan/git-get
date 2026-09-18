@@ -47,6 +47,28 @@ fn fish_shellenv_uses_fish_function_syntax() {
 }
 
 #[test]
+fn bash_shellenv_announces_the_cd_on_stderr_for_both_cd_and_get() {
+    let harness = GigTest::new();
+    harness
+        .cmd()
+        .args(["shellenv", "bash"])
+        .assert()
+        .success()
+        .stdout(contains(r#"echo "cd into $dir" >&2"#).count(2));
+}
+
+#[test]
+fn fish_shellenv_announces_the_cd_on_stderr_for_both_cd_and_get() {
+    let harness = GigTest::new();
+    harness
+        .cmd()
+        .args(["shellenv", "fish"])
+        .assert()
+        .success()
+        .stdout(contains(r#"echo "cd into $dir" >&2"#).count(2));
+}
+
+#[test]
 fn unsupported_shell_is_rejected() {
     let harness = GigTest::new();
     harness

@@ -34,17 +34,18 @@ const BASH_ZSH: &str = r#"gig() {
     if [ "$1" = "cd" ]; then
         local dir
         if dir=$(command gig "$@"); then
-            cd "$dir" || return
+            cd "$dir" && echo "cd into $dir" >&2 || return
         else
             return 1
         fi
     else
-        local cd_file stat
+        local cd_file stat dir
         cd_file=$(mktemp)
         GIG_CD_FILE="$cd_file" command gig "$@"
         stat=$?
         if [ $stat -eq 0 ] && [ -s "$cd_file" ]; then
-            cd "$(cat "$cd_file")"
+            dir=$(cat "$cd_file")
+            cd "$dir" && echo "cd into $dir" >&2
         fi
         rm -f "$cd_file"
         return $stat
@@ -57,6 +58,7 @@ const FISH: &str = r#"function gig
         set -l dir (command gig $argv)
         if test $status -eq 0
             cd $dir
+            and echo "cd into $dir" >&2
         else
             return 1
         end
@@ -66,7 +68,9 @@ const FISH: &str = r#"function gig
         command gig $argv
         set -l cmd_status $status
         if test $cmd_status -eq 0; and test -s $cd_file
-            cd (cat $cd_file)
+            set -l dir (cat $cd_file)
+            cd $dir
+            and echo "cd into $dir" >&2
         end
         rm -f $cd_file
         return $cmd_status
